@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fresher Job Hub India</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mu:#5d6475;--ac:#3b5bdb;--bd:#e1e4ee}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141b;--card:#1c1f2a;--tx:#eceef5;--mu:#9aa1b5;--ac:#7c93ff;--bd:#2c3040}}
+:root[data-theme="dark"]{--bg:#12141b;--card:#1c1f2a;--tx:#eceef5;--mu:#9aa1b5;--ac:#7c93ff;--bd:#2c3040}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:8px 0 4px}h2{font-size:1.1rem;margin:0 0 10px}
+p.s{color:var(--mu);margin:0 0 14px;font-size:.92rem}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:.85rem;color:var(--mu);margin:10px 0 4px}
+input,select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button,a.b{display:inline-block;background:var(--ac);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+button.g{background:transparent;color:var(--ac);border:1px solid var(--bd)}
+.boards{display:grid;gap:8px}.boards a.b{text-align:center}
+.note{font-size:.82rem;color:var(--mu);margin-top:10px}
+.t{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--bd);font-size:.9rem}
+.t:first-of-type{border-top:0}.t select{width:auto}.t a{color:var(--ac)}
+</style></head><body><main>
+<h1>Fresher Job Hub · India</h1>
+<p class="s">Enter your profile once. Get live, verified listings from real job boards, then track every application.</p>
+
+<section class="c">
+<h2>1. Your profile</h2>
+<label>Target role</label><input id="role" placeholder="e.g. Python Developer">
+<label>Skills (comma separated)</label><input id="skills" placeholder="Python, Django, REST APIs, SQL">
+<div class="row"><div><label>City</label><input id="city" placeholder="Chennai"></div>
+<div><label>Expected salary (LPA)</label><input id="lpa" type="number" min="0" step="0.5" placeholder="4"></div></div>
+<label>Experience</label><select id="exp"><option value="0">Fresher (0 yrs)</option><option value="1">Up to 1 year</option><option value="2">1–2 years</option></select>
+<button style="margin-top:14px;width:100%" onclick="go()">Find matching jobs</button>
+</section>
+
+<section class="c" id="res" hidden>
+<h2>2. Live results on real boards</h2>
+<div class="boards" id="boards"></div>
+<p class="note" id="sal"></p>
+<p class="note">Safety check: a genuine employer never asks for money, a deposit or training fees. Apply only on the company’s own page or the board itself.</p>
+</section>
+
+<section class="c">
+<h2>3. Application tracker</h2>
+<div class="row"><input id="co" placeholder="Company"><input id="ti" placeholder="Role"></div>
+<input id="ln" placeholder="Job link (optional)" style="margin-top:10px">
+<button style="margin-top:10px" onclick="add()">Add application</button>
+<div id="list" style="margin-top:10px"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const E=encodeURIComponent, slug=s=>s.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function go(){
+ const role=$('role').value.trim()||'Python Developer', city=$('city').value.trim()||'India';
+ const skills=$('skills').value.split(',').map(s=>s.trim()).filter(Boolean);
+ const exp=$('exp').value, lpa=$('lpa').value;
+ const fresh=exp==='0';
+ const q=role+(skills[0]&&!role.toLowerCase().includes(skills[0].toLowerCase())?' '+skills[0]:'');
+ const loc=city==='India'?'India':city+', India';
+ const li=`https://www.linkedin.com/jobs/search/?keywords=${E(q)}&location=${E(loc)}&f_E=${fresh?'1%2C2':'2%2C3'}&sortBy=DD`;
+ const nk=`https://www.naukri.com/${slug(role)}-jobs${city==='India'?'':'-in-'+slug(city)}?experience=${exp}`;
+ const ind=`https://in.indeed.com/jobs?q=${E(q)}&l=${E(city==='India'?'India':city)}${fresh?'&explvl=entry_level':''}&sort=date`;
+ const is=`https://internshala.com/${fresh?'fresher-jobs/':'jobs/'}${slug(role)}-jobs${city==='India'?'':'-in-'+slug(city)}`;
+ const fd=`https://www.foundit.in/srp/results?query=${E(q)}&locations=${E(city)}&experienceRanges=${exp}~${exp==='0'?'1':exp}`;
+ const gg=`https://www.google.com/search?q=${E(q+(fresh?' fresher':'')+' jobs in '+city)}&ibp=htl;jobs`;
+ const L=[['LinkedIn Jobs',li],['Naukri',nk],['Indeed India',ind],['Internshala',is],['Foundit',fd],['Google Jobs (all boards)',gg]];
+ $('boards').innerHTML=L.map(([n,u])=>`<a class="b" target="_blank" rel="noopener" href="${u}">${n}</a>`).join('');
+ $('sal').textContent=(lpa?`On each board, set the salary filter to ${lpa} LPA or more. `:'')+(skills.length?`Look for postings that mention: ${skills.join(', ')}.`:'');
+ $('res').hidden=false; $('res').scrollIntoView({behavior:'smooth'});
+}
+function draw(){
+ const a=load('apps',[]);
+ $('list').innerHTML=a.length?a.map((x,i)=>`<div class="t"><span><b>${esc(x.co)}</b> · ${esc(x.ti)}${x.ln&&/^https?:\/\//.test(x.ln)?` · <a target="_blank" rel="noopener" href="${esc(x.ln)}">link</a>`:''}</span>
+ <span><select onchange="st(${i},this.value)">${['Applied','Interview','Offer','Rejected'].map(s=>`<option${s===x.s?' selected':''}>${s}</option>`).join('')}</select> <button class="g" onclick="rm(${i})">✕</button></span></div>`).join(''):'<p class="note">Nothing tracked yet.</p>';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function add(){const co=$('co').value.trim(),ti=$('ti').value.trim();if(!co||!ti)return;const a=load('apps',[]);a.unshift({co,ti,ln:$('ln').value.trim(),s:'Applied'});save('apps',a);['co','ti','ln'].forEach(i=>$(i).value='');draw()}
+function st(i,v){const a=load('apps',[]);a[i].s=v;save('apps',a)}
+function rm(i){const a=load('apps',[]);a.splice(i,1);save('apps',a);draw()}
+['role','skills','city','lpa','exp'].forEach(k=>{const v=load('p_'+k,null);if(v!==null)$(k).value=v;$(k).addEventListener('change',()=>save('p_'+k,$(k).value))});
+draw();
+</script></body></html>
